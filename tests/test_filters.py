@@ -202,3 +202,36 @@ class TestIncludedResourcesValidation:
             )
         assert response.status_code == status.HTTP_200_OK
         assert len(response.json()["data"]) == 2
+
+
+@pytest.mark.urls("tests.urls")
+class TestQueryParameterValidationFilter:
+    def test_format_query_parameter_is_rejected(self, db, client):
+        url = reverse("basicmodel-list")
+        response = client.get(url, {"format": "vnd.api+json"})
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.json()["errors"][0]["detail"] == (
+            "invalid query parameter: format"
+        )
+
+    def test_url_format_override_query_parameter_is_allowed(self, db, client, settings):
+        settings.REST_FRAMEWORK = {
+            **settings.REST_FRAMEWORK,
+            "URL_FORMAT_OVERRIDE": "contentFormat",
+        }
+        url = reverse("basicmodel-list")
+        response = client.get(url, {"contentFormat": "vnd.api+json"})
+
+        assert response.status_code == status.HTTP_200_OK
+
+    def test_url_format_override_query_parameter_not_allowed_when_unset(
+        self, db, client
+    ):
+        url = reverse("basicmodel-list")
+        response = client.get(url, {"contentFormat": "vnd.api+json"})
+
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert response.json()["errors"][0]["detail"] == (
+            "invalid query parameter: contentFormat"
+        )

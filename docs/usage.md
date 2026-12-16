@@ -34,6 +34,7 @@ REST_FRAMEWORK = {
         'rest_framework_json_api.filters.IncludedResourcesFilter',
     ),
     'SEARCH_PARAM': 'filter[search]',
+    'URL_FORMAT_OVERRIDE': 'contentFormat',
     'TEST_REQUEST_RENDERER_CLASSES': (
         'rest_framework_json_api.renderers.JSONRenderer',
     ),
@@ -123,6 +124,12 @@ from rest_framework_json_api.filters import QueryParameterValidationFilter
 class MyQPValidator(QueryParameterValidationFilter):
     query_regex = re.compile(r"^(sort|include|page|page_size)$|^(?P<type>filter|fields|page)(\[[\w\.\-]+\])?$")
 ```
+
+DRF's format override query parameter (see
+[`URL_FORMAT_OVERRIDE`](https://www.django-rest-framework.org/api-guide/settings/#url_format_override))
+is allowed when it is configured to a JSON:API compliant name. JSON:API requires custom query
+parameters to contain at least one non a-z character, so the DRF default of `format` is still
+rejected. Set `REST_FRAMEWORK['URL_FORMAT_OVERRIDE'] = 'contentFormat'` to use it.
 
 If you don't care if non-JSON:API query parameters are allowed (and potentially silently ignored),
 simply don't use this filter backend.
